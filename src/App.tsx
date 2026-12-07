@@ -1,14 +1,36 @@
-import { lazy, Suspense, useEffect, type ComponentType } from 'react'
-import { usePath } from '@/lib/router'
+import { Suspense, use, useEffect, type ComponentType } from 'react'
+import { setPreloader, usePath } from '@/lib/router'
 import { scrollToTarget } from '@/lib/smooth-scroll'
 import { HomePage } from '@/pages/home'
 import { findArticle } from '@/components/insights/data'
 
-// Inner pages load on demand so the home page bundle stays small.
-const page = (load: () => Promise<Record<string, ComponentType>>, name: string) =>
-  lazy(() => load().then((m) => ({ default: m[name] })))
+type LazyPage = ComponentType & { preload?: () => Promise<void> }
 
-const routes: Record<string, { page: ComponentType; title: string }> = {
+// Inner pages load on demand so the home page bundle stays small. Unlike React.lazy, a page
+// whose chunk was preloaded renders synchronously, so navigation never shows an empty fallback.
+const page = (load: () => Promise<Record<string, ComponentType>>, name: string): LazyPage => {
+  let Loaded: ComponentType | undefined
+  let promise: Promise<void> | undefined
+  const preload = () =>
+    (promise ??= load().then(
+      (m) => {
+        Loaded = m[name]
+      },
+      (err) => {
+        promise = undefined // allow a retry on the next attempt
+        throw err
+      },
+    ))
+  const Page: LazyPage = () => {
+    if (!Loaded) use(preload())
+    const C = Loaded!
+    return <C />
+  }
+  Page.preload = preload
+  return Page
+}
+
+const routes: Record<string, { page: LazyPage; title: string }> = {
   '/': { page: HomePage, title: 'Smith Retail Ventures' },
   '/about': { page: page(() => import('@/pages/about'), 'AboutPage'), title: 'About Us — Smith Retail Ventures' },
   '/solutions': {
@@ -41,6 +63,8 @@ function resolve(path: string) {
   if (path.startsWith('/insights/')) return routes['/insights']
   return routes['/']
 }
+
+setPreloader((path) => resolve(path).page.preload?.())
 
 export default function App() {
   const path = usePath()
