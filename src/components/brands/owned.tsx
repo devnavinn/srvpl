@@ -85,7 +85,7 @@ export function OwnedBrands() {
       <img
         src="/solutions/wireframe.png"
         alt=""
-        className="pointer-events-none absolute bottom-[-180px] left-[-60px] hidden h-[364px] w-[560px] opacity-70 mix-blend-multiply lg:block"
+        className="pointer-events-none absolute right-[-30px] bottom-[-98px] hidden h-[190px] w-[292px] opacity-70 mix-blend-multiply lg:block"
       />
 
       <div className="relative mx-auto max-w-[1312px]">

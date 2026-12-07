@@ -275,7 +275,7 @@ export function Ecosystem() {
             theme="dark"
             items={ecosystem}
             navClassName="lg:rounded-l-2xl lg:bg-[#f3f5fb] lg:py-6"
-            navLabel={(p) => <span className="block text-lg lg:px-5 lg:py-3 lg:text-xl">{p.name}</span>}
+            navLabel={(p) => <span className="block text-base lg:px-5 lg:py-2.5 lg:text-[17px]">{p.name}</span>}
             panelClassName="bg-[radial-gradient(ellipse_at_top_right,#3a2a3a_0%,transparent_45%),radial-gradient(ellipse_at_bottom_right,#2c3a7a_0%,transparent_55%)] bg-[#191a2b] text-white lg:min-h-[390px]"
             renderPanel={(p, _i, active) => <EcosystemPanel platform={p} active={active} />}
           />

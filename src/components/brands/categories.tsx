@@ -19,7 +19,7 @@ export function BrandCategories() {
       <img
         src="/solutions/wireframe.png"
         alt=""
-        className="pointer-events-none absolute top-[-184px] left-[-60px] hidden h-[364px] w-[560px] opacity-70 mix-blend-multiply lg:block"
+        className="pointer-events-none absolute top-[-92px] right-[-30px] hidden h-[190px] w-[292px] opacity-70 mix-blend-multiply lg:block"
       />
 
       <div className="relative mx-auto max-w-[1312px]">
