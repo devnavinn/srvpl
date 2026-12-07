@@ -1,6 +1,7 @@
 import { PageHero } from '@/components/shared/page-hero'
 import { BrandDistribution } from '@/components/brands/distribution'
 import { OwnedBrands } from '@/components/brands/owned'
+import { BrandCategories } from '@/components/brands/categories'
 import { CallToAction, Footer } from '@/components/home/insights'
 
 export function BrandsPage() {
@@ -18,6 +19,7 @@ export function BrandsPage() {
       />
       <BrandDistribution />
       <OwnedBrands />
+      <BrandCategories />
       <CallToAction />
       <Footer />
     </>

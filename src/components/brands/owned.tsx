@@ -79,7 +79,14 @@ export function OwnedBrands() {
 
   return (
     <section className="relative overflow-hidden bg-white px-4 pt-20 pb-24 sm:px-6">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_70%_at_100%_100%,rgb(51_85_184/0.26),transparent_70%),radial-gradient(ellipse_40%_40%_at_0%_0%,rgb(51_85_184/0.05),transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_820px_420px_at_100%_100%,rgb(51_85_184/0.26),transparent_70%),radial-gradient(ellipse_40%_40%_at_0%_0%,rgb(51_85_184/0.05),transparent_70%)]" />
+
+      {/* upper half of the wireframe; the category section below draws the rest */}
+      <img
+        src="/solutions/wireframe.png"
+        alt=""
+        className="pointer-events-none absolute bottom-[-180px] left-[-60px] hidden h-[364px] w-[560px] opacity-70 mix-blend-multiply lg:block"
+      />
 
       <div className="relative mx-auto max-w-[1312px]">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">

@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { animate, motion, useInView, useMotionValue, useScroll, useTransform } from 'motion/react'
 import { Eyebrow, Reveal } from '@/components/home/shared'
 import { reasons } from './data'
 
@@ -24,23 +24,87 @@ function ReasonIcon({ kind }: { kind: 'check' | 'lens' }) {
   )
 }
 
-export function WhyUs() {
+const pills = [
+  { label: 'USA', className: 'left-[9%] top-[50%]', delay: 0.5 },
+  { label: 'INDIA', className: 'left-[48%] top-[60%]', delay: 0.65 },
+  { label: 'UAE', className: 'left-[30%] top-[83%]', delay: 0.8 },
+]
+
+/** 68,000+ card: blue wash, the brand wireframe drifting on scroll, location pills and a counting total. */
+function WhyCard() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [-30, 30])
+  const shapeY = useTransform(scrollYProgress, [0, 1], [50, -40])
+  const shapeRotate = useTransform(scrollYProgress, [0, 1], [-14, -4])
+  const inView = useInView(ref, { once: true, margin: '-80px' })
+  const count = useMotionValue(0)
+  const shown = useTransform(count, (v) => `${Math.round(v).toLocaleString('en-US')}+`)
 
+  useEffect(() => {
+    if (!inView) return
+    const controls = animate(count, 68000, { duration: 1.8, ease: [0.16, 1, 0.3, 1] })
+    return () => controls.stop()
+  }, [inView, count])
+
+  return (
+    <div
+      ref={ref}
+      className="relative aspect-[603/553] w-full overflow-hidden rounded-[28px] bg-[radial-gradient(ellipse_90%_80%_at_0%_100%,#aab8e3_0%,#cbd4ee_40%,transparent_75%),linear-gradient(to_bottom_right,#e9edf8,#f7f8fc_55%,#eef1f9)]"
+    >
+      <motion.img
+        style={{ y: shapeY, rotate: shapeRotate }}
+        src="/solutions/wireframe.png"
+        alt=""
+        className="pointer-events-none absolute -bottom-[26%] -left-[40%] w-[112%] max-w-none mix-blend-multiply"
+      />
+
+      <div className="absolute top-[11%] right-[7%] flex flex-col items-end gap-3">
+        <motion.p className="text-5xl font-medium tracking-tight text-[#2c3f86] sm:text-[64px]">{shown}</motion.p>
+        <Pill label="Total Global Users" delay={0.3} />
+      </div>
+
+      {pills.map((p) => (
+        <div key={p.label} className={`absolute ${p.className}`}>
+          <Pill label={p.label} delay={p.delay} float />
+        </div>
+      ))}
+
+      <p className="absolute right-[7%] bottom-[7%] text-right text-5xl leading-[0.95] font-bold tracking-tight text-[#3355b8]/25 sm:text-[80px]">
+        WHY
+        <br />
+        US
+      </p>
+    </div>
+  )
+}
+
+function Pill({ label, delay, float }: { label: string; delay: number; float?: boolean }) {
+  return (
+    <motion.span
+      initial={{ opacity: 0, y: 12, scale: 0.9 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ delay, type: 'spring', stiffness: 300, damping: 22 }}
+      className="block"
+    >
+      <motion.span
+        animate={float ? { y: [0, -5, 0] } : undefined}
+        transition={float ? { duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay } : undefined}
+        className="flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-ink shadow-[0_6px_16px_-6px_rgb(12_12_15/0.25)] sm:text-base"
+      >
+        <span className="size-2 rounded-full bg-brand" />
+        {label}
+      </motion.span>
+    </motion.span>
+  )
+}
+
+export function WhyUs() {
   return (
     <section className="bg-white px-4 pb-24 sm:px-6 sm:pb-32">
       <div className="mx-auto grid max-w-[1312px] items-center gap-14 lg:grid-cols-[603px_1fr] lg:gap-20">
         <Reveal y={40}>
-          <div ref={ref} className="overflow-hidden rounded-[28px]">
-            <motion.img
-              style={{ y, scale: 1.12 }}
-              src="/about/why-us.png"
-              alt="68,000+ total global users across the USA, India and the UAE"
-              className="aspect-[603/553] w-full object-cover"
-            />
-          </div>
+          <WhyCard />
         </Reveal>
 
         <div>
