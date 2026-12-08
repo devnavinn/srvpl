@@ -20,6 +20,8 @@ export type StaircaseConfig = {
   steps: { title: string; body: string }[]
   /** Show the 3D wireframe shapes on the right */
   shapes?: boolean
+  /** Desktop layout: pinned diagonal staircase (default) or a sticky intro beside a vertical card list */
+  layout?: 'staircase' | 'list'
 }
 
 function Intro({ c, mobile }: { c: StaircaseConfig; mobile?: boolean }) {
@@ -192,6 +194,50 @@ function RisingCard({ c, index, n, progress }: { c: StaircaseConfig; index: numb
   )
 }
 
+/**
+ * Desktop "list" layout: the intro stays pinned on the left while the cards
+ * stack down the right. Each card rises in as it enters, and its bars fill
+ * as it passes the middle of the screen.
+ */
+function ListSteps({ c }: { c: StaircaseConfig }) {
+  return (
+    <section
+      id={c.id}
+      className="relative hidden overflow-clip bg-gradient-to-br from-white via-slate-50 to-[#dfe4f3] px-6 py-28 lg:block"
+    >
+      <div className="bg-grid-light pointer-events-none absolute top-0 left-0 h-64 w-72 [mask-image:radial-gradient(circle_at_top_left,black,transparent_70%)]" />
+      <div className="pointer-events-none absolute -right-40 bottom-[-10%] size-[720px] rounded-full bg-[#c3cbe8]/70 blur-3xl" />
+
+      <div className="relative mx-auto grid max-w-[1312px] grid-cols-[1fr_minmax(0,600px)] items-start gap-16">
+        <div className="sticky top-28 max-w-[520px]">
+          <Reveal>
+            <Intro c={c} />
+          </Reveal>
+        </div>
+        <div className="grid gap-6">
+          {c.steps.map((_, i) => (
+            <ListCard key={i} c={c} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ListCard({ c, index }: { c: StaircaseConfig; index: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start 65%'] })
+  const { scrollYProgress: lit } = useScroll({ target: ref, offset: ['start 70%', 'start 40%'] })
+  const y = useTransform(enter, [0, 1], [140, 0])
+  const opacity = useTransform(enter, [0, 0.7], [0, 1])
+  const scale = useTransform(enter, [0, 1], [0.94, 1])
+  return (
+    <motion.div ref={ref} style={{ y, opacity, scale }} className="h-[220px] origin-bottom">
+      <StepCard c={c} index={index} lit={lit} />
+    </motion.div>
+  )
+}
+
 /** Mobile / tablet: a plain list where each card rises in as it scrolls into view. */
 function StackedSteps({ c }: { c: StaircaseConfig }) {
   return (
@@ -224,7 +270,7 @@ function MobileCard({ c, index }: { c: StaircaseConfig; index: number }) {
 export function Staircase(c: StaircaseConfig) {
   return (
     <>
-      <PinnedStaircase c={c} />
+      {c.layout === 'list' ? <ListSteps c={c} /> : <PinnedStaircase c={c} />}
       <StackedSteps c={c} />
     </>
   )

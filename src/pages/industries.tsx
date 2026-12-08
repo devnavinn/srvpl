@@ -30,6 +30,7 @@ export function IndustriesPage() {
         body="We bring market understanding, commercial execution and operational infrastructure together under one platform — helping international brands navigate complexity, build a presence and grow with confidence."
         href="/capabilities"
         steps={advantages}
+        layout="list"
       />
       <CallToAction />
       <Footer />
